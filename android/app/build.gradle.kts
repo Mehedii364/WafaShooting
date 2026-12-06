@@ -17,11 +17,28 @@ android {
         versionName = flutter.versionName
     }
 
+    signingConfigs {
+        create("release") {
+            // Stable release keystore (CI secret) so updates install
+            // over previous versions without signature conflicts.
+            val ksFile = file("keystore/release.p12")
+            if (ksFile.exists()) {
+                storeFile = ksFile
+                storePassword = System.getenv("KEYSTORE_PASSWORD") ?: ""
+                keyAlias = System.getenv("KEY_ALIAS") ?: "wafagames"
+                keyPassword = System.getenv("KEY_PASSWORD") ?: ""
+                storeType = "PKCS12"
+            }
+        }
+    }
+
     buildTypes {
         getByName("release") {
-            // Personal game build: sign with the debug key so it installs
-            // directly on the owner's phone without a keystore setup.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = if (file("keystore/release.p12").exists()) {
+                signingConfigs.getByName("release")
+            } else {
+                signingConfigs.getByName("debug")
+            }
             isMinifyEnabled = false
             isShrinkResources = false
         }
