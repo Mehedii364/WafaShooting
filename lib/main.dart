@@ -5,6 +5,8 @@ import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'games_extra.dart';
+
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
   SystemChrome.setPreferredOrientations(<DeviceOrientation>[
@@ -19,7 +21,7 @@ class WafaShootingApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'WAFA Shooting',
+      title: 'WAFA Games',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
         brightness: Brightness.dark,
@@ -30,7 +32,7 @@ class WafaShootingApp extends StatelessWidget {
         ),
         useMaterial3: true,
       ),
-      home: const MenuScreen(),
+      home: const GamesHub(),
     );
   }
 }
