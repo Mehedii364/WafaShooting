@@ -524,7 +524,7 @@ class _GameScreenState extends State<GameScreen>
           }
         case EnemyKind.kamikaze:
           final dir = (_player - e.pos);
-          final dist = dir.distance == 0 ? 1 : dir.distance;
+          final dist = dir.distance == 0 ? 1.0 : dir.distance;
           e.pos += (dir / dist) * e.speed * dt;
       }
       if (_level >= 3 && e.kind == EnemyKind.normal) {
@@ -583,7 +583,7 @@ class _GameScreenState extends State<GameScreen>
 
   void _enemyShoot(Enemy e) {
     final dir = (_player - e.pos);
-    final dist = dir.distance == 0 ? 1 : dir.distance;
+    final dist = dir.distance == 0 ? 1.0 : dir.distance;
     _bullets.add(Bullet(e.pos + const Offset(0, 16), (dir / dist) * 240,
         friendly: false));
   }
