@@ -6,6 +6,7 @@ import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 
 import 'games_extra.dart' show GameOverOverlay, GameTopBar, saveBest;
+import 'sound.dart';
 
 // ---------------------------------------------------------------------------
 // Flappy Bird
@@ -94,6 +95,7 @@ class _FlappyScreenState extends State<FlappyScreen>
       if (!p.passed && p.x + pipeW < _birdX - birdR) {
         p.passed = true;
         _score += 1;
+        SoundFx.instance.play('coin');
         HapticFeedback.selectionClick();
       }
       final inX = _birdX + birdR > p.x && _birdX - birdR < p.x + pipeW;
@@ -111,6 +113,7 @@ class _FlappyScreenState extends State<FlappyScreen>
   void _gameOver() {
     if (_over) return;
     _over = true;
+    SoundFx.instance.play('gameover');
     HapticFeedback.heavyImpact();
     saveBest('best_flappy', _score);
   }
@@ -119,6 +122,7 @@ class _FlappyScreenState extends State<FlappyScreen>
     if (_over) return;
     _started = true;
     _vel = -430;
+    SoundFx.instance.play('flap');
     HapticFeedback.selectionClick();
   }
 
@@ -325,9 +329,11 @@ class _MemoryScreenState extends State<MemoryScreen> {
       _matched.addAll(<int>[_first!, i]);
       _flipped.removeAll(<int>[_first!, i]);
       _first = null;
+      SoundFx.instance.play('coin');
       HapticFeedback.mediumImpact();
       if (_matched.length == 16) {
         _won = true;
+        SoundFx.instance.play('win');
         saveBest('best_memory', _score);
       }
       setState(() {});
@@ -488,6 +494,7 @@ class _AimScreenState extends State<AimScreen>
     if (_timeLeft <= 0) {
       _timeLeft = 0;
       _over = true;
+      SoundFx.instance.play('gameover');
       saveBest('best_aim', _hits * 10 - _misses * 2);
       HapticFeedback.heavyImpact();
     }
@@ -505,11 +512,13 @@ class _AimScreenState extends State<AimScreen>
     final pos = d.localPosition;
     if ((pos - _target).distance <= _radius + 6) {
       _hits += 1;
+      SoundFx.instance.play('pop');
       _ripples.add(pos);
       HapticFeedback.selectionClick();
       _newTarget();
     } else {
       _misses += 1;
+      SoundFx.instance.play('hit');
       _timeLeft = math.max(0, _timeLeft - 0.5);
     }
     setState(() {});
@@ -705,6 +714,7 @@ class _RacingScreenState extends State<RacingScreen>
       final dy = (c.y - _carY).abs();
       if (dx < 46 && dy < 78) {
         _over = true;
+        SoundFx.instance.play('crash');
         HapticFeedback.heavyImpact();
         saveBest('best_racing', _distance.toInt());
       }
@@ -887,6 +897,7 @@ class _Game2048ScreenState extends State<Game2048Screen> {
       if (i + 1 < vals.length && vals[i] == vals[i + 1]) {
         out.add(vals[i] * 2);
         _score += vals[i] * 2;
+        SoundFx.instance.play('merge');
         if (vals[i] * 2 == 2048) _won = true;
         i += 2;
       } else {
@@ -928,6 +939,7 @@ class _Game2048ScreenState extends State<Game2048Screen> {
     HapticFeedback.selectionClick();
     if (!_canMove()) {
       _over = true;
+      SoundFx.instance.play('gameover');
       saveBest('best_2048', _score);
     }
     setState(() {});
@@ -1144,10 +1156,12 @@ class _TicTacToeScreenState extends State<TicTacToeScreen> {
     final w = _winner(_board);
     if (w == 'X') {
       _result = '🎉 তুমি জিতেছ!';
+      SoundFx.instance.play('win');
       _wins += 1;
       saveBest('best_ttt', _wins);
     } else if (w == 'O') {
       _result = '🤖 AI জিতেছে';
+      SoundFx.instance.play('gameover');
       _losses += 1;
     } else if (!_board.contains('')) {
       _result = '🤝 ড্র হয়েছে';
@@ -1158,6 +1172,7 @@ class _TicTacToeScreenState extends State<TicTacToeScreen> {
   void _tap(int i) {
     if (_board[i] != '' || _result.isNotEmpty || _aiThinking) return;
     setState(() => _board[i] = 'X');
+    SoundFx.instance.play('pop');
     HapticFeedback.selectionClick();
     _checkEnd();
     if (_result.isNotEmpty) {

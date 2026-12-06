@@ -1,7 +1,7 @@
 name: wafa_shooting
 description: "WAFA Shooting — a fun space shooting game by Mehedi364 (WAFA ZONE)."
 publish_to: "none"
-version: 3.0.0+3
+version: 3.1.0+4
 
 environment:
   sdk: ">=3.4.0 <4.0.0"
@@ -19,3 +19,5 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  assets:
+    - assets/sounds/

@@ -8,6 +8,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'games_extra2.dart';
 import 'main.dart' show MenuScreen;
+import 'sound.dart';
 
 // ---------------------------------------------------------------------------
 // Games hub
@@ -22,6 +23,7 @@ class GamesHub extends StatefulWidget {
 
 class _GamesHubState extends State<GamesHub> {
   Map<String, int> _best = <String, int>{};
+  bool _soundOn = true;
 
   @override
   void initState() {
@@ -33,6 +35,7 @@ class _GamesHubState extends State<GamesHub> {
     final prefs = await SharedPreferences.getInstance();
     if (!mounted) return;
     setState(() {
+      _soundOn = prefs.getBool('sound_enabled') ?? true;
       _best = <String, int>{
         'shooting': prefs.getInt('best_score') ?? 0,
         'snake': prefs.getInt('best_snake') ?? 0,
@@ -49,6 +52,7 @@ class _GamesHubState extends State<GamesHub> {
   }
 
   Future<void> _open(Widget screen) async {
+    SoundFx.instance.play('click');
     await Navigator.of(context).push(
       MaterialPageRoute<void>(builder: (_) => screen),
     );
@@ -90,7 +94,26 @@ class _GamesHubState extends State<GamesHub> {
                 textAlign: TextAlign.center,
                 style: TextStyle(fontSize: 15, color: Colors.white70),
               ),
-              const SizedBox(height: 24),
+              const SizedBox(height: 14),
+              Center(
+                child: OutlinedButton.icon(
+                  onPressed: () async {
+                    final next = !_soundOn;
+                    await SoundFx.instance.setEnabled(next);
+                    if (!mounted) return;
+                    setState(() => _soundOn = next);
+                    if (next) SoundFx.instance.play('click');
+                  },
+                  icon: Icon(_soundOn ? Icons.volume_up : Icons.volume_off),
+                  label: Text(_soundOn ? 'সাউন্ড চালু' : 'সাউন্ড বন্ধ'),
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: Colors.white,
+                    side: BorderSide(
+                        color: Colors.white.withValues(alpha: 0.35)),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 20),
               _GameCard(
                 emoji: '🚀',
                 title: 'WAFA Shooting',
@@ -472,6 +495,7 @@ class _SnakeScreenState extends State<SnakeScreen> {
       _snake.insert(0, head);
       if (head == _food) {
         _score += 10;
+        SoundFx.instance.play('coin');
         HapticFeedback.selectionClick();
         _placeFood();
         _speedUp();
@@ -490,6 +514,7 @@ class _SnakeScreenState extends State<SnakeScreen> {
   void _gameOver() {
     _over = true;
     _timer?.cancel();
+    SoundFx.instance.play('gameover');
     HapticFeedback.mediumImpact();
     saveBest('best_snake', _score);
     setState(() {});
@@ -765,6 +790,7 @@ class _BrickScreenState extends State<BrickScreen>
       if (r.inflate(ballR).contains(_ball)) {
         _bricks[i] = false;
         _score += 10;
+        SoundFx.instance.play('pop');
         HapticFeedback.selectionClick();
         final overlapLeft = (_ball.dx + ballR) - r.left;
         final overlapRight = r.right - (_ball.dx - ballR);
@@ -783,6 +809,7 @@ class _BrickScreenState extends State<BrickScreen>
 
     if (_bricks.every((b) => !b)) {
       _level += 1;
+      SoundFx.instance.play('levelup');
       _vel = _vel * 1.12;
       _newLevel();
       return;
@@ -793,6 +820,7 @@ class _BrickScreenState extends State<BrickScreen>
       HapticFeedback.mediumImpact();
       if (_lives <= 0) {
         _over = true;
+        SoundFx.instance.play('gameover');
         saveBest('best_brick', _score);
       } else {
         _launched = false;
@@ -1013,9 +1041,11 @@ class _StarCatchScreenState extends State<StarCatchScreen>
       _items.remove(it);
       if (it.isBomb) {
         _lives -= 1;
+        SoundFx.instance.play('bomb');
         HapticFeedback.heavyImpact();
       } else {
         _score += 10;
+        SoundFx.instance.play('coin');
         HapticFeedback.selectionClick();
       }
     }
@@ -1028,6 +1058,7 @@ class _StarCatchScreenState extends State<StarCatchScreen>
     }
     if (_lives <= 0) {
       _over = true;
+      SoundFx.instance.play('gameover');
       saveBest('best_star', _score);
     }
     setState(() {});

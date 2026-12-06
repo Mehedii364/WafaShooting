@@ -6,9 +6,12 @@ import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'games_extra.dart';
+import 'sound.dart';
+import 'sound.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
+  SoundFx.instance.init();
   SystemChrome.setPreferredOrientations(<DeviceOrientation>[
     DeviceOrientation.portraitUp,
   ]);
@@ -557,6 +560,7 @@ class _GameScreenState extends State<GameScreen>
   }
 
   void _firePlayer() {
+    SoundFx.instance.play('shoot');
     const speed = 620.0;
     switch (_weapon) {
       case 1:
@@ -646,7 +650,9 @@ class _GameScreenState extends State<GameScreen>
           e.hp -= 1;
           if (e.hp <= 0) {
             deadEnemies.add(e);
+            SoundFx.instance.play('explosion');
             _kills += 1;
+            if (_kills % 15 == 0) SoundFx.instance.play('levelup');
             _score += e.scoreValue;
             _explode(e.pos, _enemyColor(e.kind),
                 count: e.kind == EnemyKind.tank ? 34 : 16);
@@ -688,6 +694,7 @@ class _GameScreenState extends State<GameScreen>
     for (final p in List<PowerUp>.of(_powerUps)) {
       if ((p.pos - _player).distance < 30) {
         _powerUps.remove(p);
+        SoundFx.instance.play('powerup');
         _applyPower(p.kind);
       }
     }
@@ -729,11 +736,13 @@ class _GameScreenState extends State<GameScreen>
       return;
     }
     HapticFeedback.mediumImpact();
+    SoundFx.instance.play('hit');
     _explode(_player, const Color(0xFF38BDF8), count: 26);
     _lives -= 1;
     _weapon = 1;
     if (_lives <= 0) {
       _gameOver = true;
+      SoundFx.instance.play('gameover');
       _saveBest();
     } else {
       _invulnTimer = 2.2;
