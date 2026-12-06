@@ -7,7 +7,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'games_extra.dart';
 import 'sound.dart';
-import 'sound.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
