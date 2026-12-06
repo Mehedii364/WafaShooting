@@ -645,10 +645,10 @@ class _BrickScreenState extends State<BrickScreen>
   double get _paddleY => _size.height - 70;
 
   Rect _brickRect(int i) {
-    final margin = 14.0;
-    final gap = 6.0;
+    const margin = 14.0;
+    const gap = 6.0;
     final w = (_size.width - margin * 2 - gap * (brickCols - 1)) / brickCols;
-    final h = 22.0;
+    const h = 22.0;
     final col = i % brickCols;
     final row = i ~/ brickCols;
     return Rect.fromLTWH(
