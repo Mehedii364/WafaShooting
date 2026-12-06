@@ -13,11 +13,17 @@ void main() {
     expect(find.text('সাপের খেলা'), findsOneWidget);
     expect(find.text('ইট ভাঙা'), findsOneWidget);
     expect(find.text('তারা ধরো'), findsOneWidget);
-    expect(find.text('উড়ন্ত পাখি'), findsOneWidget);
-    expect(find.text('মেমোরি ম্যাচ'), findsOneWidget);
-    expect(find.text('নিশানা'), findsOneWidget);
-    expect(find.text('রেসিং'), findsOneWidget);
-    expect(find.text('২০৪৮'), findsOneWidget);
-    expect(find.text('টিক ট্যাক টো'), findsOneWidget);
+    for (final title in <String>[
+      'উড়ন্ত পাখি',
+      'মেমোরি ম্যাচ',
+      'নিশানা',
+      'রেসিং',
+      '২০৪৮',
+      'টিক ট্যাক টো',
+    ]) {
+      await tester.scrollUntilVisible(find.text(title), 120);
+      await tester.pump();
+      expect(find.text(title), findsOneWidget);
+    }
   });
 }
