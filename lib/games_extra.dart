@@ -6,6 +6,7 @@ import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'games_extra2.dart';
 import 'main.dart' show MenuScreen;
 
 // ---------------------------------------------------------------------------
@@ -37,6 +38,12 @@ class _GamesHubState extends State<GamesHub> {
         'snake': prefs.getInt('best_snake') ?? 0,
         'brick': prefs.getInt('best_brick') ?? 0,
         'star': prefs.getInt('best_star') ?? 0,
+        'flappy': prefs.getInt('best_flappy') ?? 0,
+        'memory': prefs.getInt('best_memory') ?? 0,
+        'aim': prefs.getInt('best_aim') ?? 0,
+        'racing': prefs.getInt('best_racing') ?? 0,
+        'g2048': prefs.getInt('best_2048') ?? 0,
+        'ttt': prefs.getInt('best_ttt') ?? 0,
       };
     });
   }
@@ -115,6 +122,54 @@ class _GamesHubState extends State<GamesHub> {
                 best: _best['star'] ?? 0,
                 color: const Color(0xFFCA8A04),
                 onTap: () => _open(const StarCatchScreen()),
+              ),
+              _GameCard(
+                emoji: '🐦',
+                title: 'উড়ন্ত পাখি',
+                subtitle: 'ট্যাপ করে পাইপের ফাঁক দিয়ে ওড়াও',
+                best: _best['flappy'] ?? 0,
+                color: const Color(0xFF38BDF8),
+                onTap: () => _open(const FlappyScreen()),
+              ),
+              _GameCard(
+                emoji: '🧠',
+                title: 'মেমোরি ম্যাচ',
+                subtitle: 'একই রকম কার্ড জোড়া মেলাও',
+                best: _best['memory'] ?? 0,
+                color: const Color(0xFFA78BFA),
+                onTap: () => _open(const MemoryScreen()),
+              ),
+              _GameCard(
+                emoji: '🎯',
+                title: 'নিশানা',
+                subtitle: '৩০ সেকেন্ডে যত বেশি টার্গেট মারো',
+                best: _best['aim'] ?? 0,
+                color: const Color(0xFFF87171),
+                onTap: () => _open(const AimScreen()),
+              ),
+              _GameCard(
+                emoji: '🏎️',
+                title: 'রেসিং',
+                subtitle: 'ট্রাফিক এড়িয়ে যত দূর যাও',
+                best: _best['racing'] ?? 0,
+                color: const Color(0xFF34D399),
+                onTap: () => _open(const RacingScreen()),
+              ),
+              _GameCard(
+                emoji: '🧩',
+                title: '২০৪৮',
+                subtitle: 'সংখ্যা মিলিয়ে ২০৪৮ বানাও',
+                best: _best['g2048'] ?? 0,
+                color: const Color(0xFFF59E0B),
+                onTap: () => _open(const Game2048Screen()),
+              ),
+              _GameCard(
+                emoji: '❌',
+                title: 'টিক ট্যাক টো',
+                subtitle: 'AI-এর বিরুদ্ধে খেলো',
+                best: _best['ttt'] ?? 0,
+                color: const Color(0xFFF472B6),
+                onTap: () => _open(const TicTacToeScreen()),
               ),
               const SizedBox(height: 16),
               const Text(
